@@ -104,12 +104,20 @@ export async function GET() {
       throw new Error("SoundCloud did not return playback counts.");
     }
 
-    const result = {
-      streams: totalStreams,
-      totalStreams,
-      trackCount,
-      updatedAt: Date.now(),
-    };
+    const historicalStreams = Number(
+  process.env.SOUNDCLOUD_HISTORICAL_PLAYS ?? "0"
+);
+
+const combinedStreams = totalStreams + historicalStreams;
+
+const result = {
+  streams: combinedStreams,
+  totalStreams: combinedStreams,
+  activeTrackStreams: totalStreams,
+  historicalStreams,
+  trackCount,
+  updatedAt: Date.now(),
+};
 
     await redisCommand([
       "SET",
